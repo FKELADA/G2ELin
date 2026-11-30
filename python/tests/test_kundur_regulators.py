@@ -440,8 +440,8 @@ def test_a_fleet_with_no_governor_has_a_free_frequency():
 def test_the_free_frequency_is_not_reported_as_an_instability():
     """It is a marginal direction of the model, like the reference angle --
     the absence of a control loop, not a dynamic fault. Left in the verdict
-    it reads as a very slow instability, because a *defective* zero lands a
-    few times 1e-4 from the origin numerically rather than a few times 1e-11.
+    it reads as a very slow instability, because it is a small positive real
+    eigenvalue (+3.2e-4 here) rather than an exact zero.
 
     The case that must still fail is the one next to it: the classic preset
     is genuinely unstable, and excluding the free frequency must not hide
@@ -480,6 +480,38 @@ def test_the_free_frequency_mode_is_identified_not_guessed_at():
     system = linearize_network(regulated, run_power_flow(regulated))
     res = analyze(system.A, system.state_names)
     assert unregulated_frequency_mode(res, reference_angle_modes(res)) is None
+
+
+@pytest.mark.parametrize("preset", [kundur_two_area, kundur_two_area_classic])
+def test_the_free_frequency_does_not_depend_on_the_machines_rounding(preset):
+    """The free frequency sits right next to the uniform rotation's zero with
+    an almost parallel eigenvector. Decomposed together the pair is nearly
+    defective, and which way it splits -- two reals, or a complex pair with a
+    positive real part -- came down to the BLAS build and CPU: these tests
+    passed on Windows and failed on GitHub's Linux runner. ``analyze`` takes
+    the rotation out exactly first, so rounding-level changes to ``A``, the
+    size a different machine makes, must not move the verdict.
+    """
+    net = preset()
+    system = linearize_network(net, run_power_flow(net))
+    A = np.asarray(system.A, dtype=float)
+    reference = analyze(A, system.state_names)
+    free = unregulated_frequency_mode(reference, reference_angle_modes(reference))
+    expected = reference.eigenvalues[free]
+
+    rng = np.random.default_rng(2026)
+    for trial in range(50):
+        res = analyze(A * (1 + 1e-16 * rng.standard_normal(A.shape)), system.state_names)
+        refs = reference_angle_modes(res)
+        found = unregulated_frequency_mode(res, refs)
+        assert found is not None, f"trial {trial}: free frequency not found"
+        lam = res.eigenvalues[found]
+        assert lam.imag == 0, f"trial {trial}: free frequency came back complex, {lam:+.3e}"
+        # Rounding still moves a 3e-4 eigenvalue of a |A| ~ 3e9 matrix in its
+        # sixth digit; what it must not do is jump, as it used to, to a
+        # complex pair or to the other side of the origin.
+        assert lam.real == pytest.approx(expected.real, rel=1e-3), f"trial {trial}: {lam:+.3e}"
+        assert len(refs) == len(reference_angle_modes(reference)), f"trial {trial}"
 
 
 # --- the nonlinear path has to agree about which models a machine carries ---------

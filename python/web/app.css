@@ -512,6 +512,7 @@ details.card[open] > summary { margin-bottom: 0.8rem; }
 .preset-card .pc-fam { font-family: var(--font-mono); font-size: 0.6rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); }
 .preset-card .pc-name { font-weight: 600; font-size: 0.88rem; margin: 0.15rem 0 0.35rem; white-space: normal; }
 .preset-card .pc-meta { display: flex; gap: 0.3rem; flex-wrap: wrap; }
+.app-version { margin-top: 0.8rem; font-size: 0.72rem; color: var(--text-muted); }
 .home-foot { margin-top: 2.6rem; padding-top: 1.2rem; border-top: 1px solid var(--border); font-size: 0.8rem; color: var(--text-muted); display: flex; gap: 1rem; flex-wrap: wrap; justify-content: space-between; }
 
 /* ---------- Docs ---------- */

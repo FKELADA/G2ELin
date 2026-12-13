@@ -42,6 +42,8 @@ from fastapi.staticfiles import StaticFiles
 from g2elin_core.network.schema import Network
 from g2elin_core.operating_point import gfl_params, gfm_params, gfm_retuned, sm_params
 
+from g2elin_core import __version__
+
 from . import analysis
 from .network_routes import router as network_router
 from .presets import PRESETS, get_preset
@@ -95,6 +97,16 @@ async def _revalidate_static(request: Request, call_next):
 # infinite bus), so the one-off symbolic derivation per type happens before
 # the first visitor asks for a modal analysis or an EMT run, not during it.
 _WARMUP_PRESETS = ("wscc9_3sm", "wscc9_1sm_1gfm_1gfl", "sm_smib")
+
+
+@app.get("/api/version")
+def get_version() -> dict:
+    """Version (single source: python/pyproject.toml) and build type for the
+    web UI's footer. The Docker images (Render, Hugging Face Space) set
+    G2ELIN_WARMUP=1; a source run (``uvicorn --reload``, the local server)
+    does not, so that is the signal for ``production`` vs ``development``."""
+    production = os.environ.get("G2ELIN_WARMUP") == "1"
+    return {"version": __version__, "build": "production" if production else "development"}
 
 
 @app.on_event("startup")

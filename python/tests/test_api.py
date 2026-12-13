@@ -445,3 +445,16 @@ def test_emt_step_limits_are_raised():
     from g2elin_api import analysis
 
     assert analysis.EMT_LIVE_MAX_STEPS >= 20000 and analysis.EMT_MAX_N_POINTS >= 5000
+
+
+def test_version_endpoint(monkeypatch):
+    import re
+    from pathlib import Path
+
+    toml = (Path(__file__).resolve().parents[1] / "pyproject.toml").read_text(encoding="utf-8")
+    expected = re.search(r'^version\s*=\s*"([^"]+)"', toml, re.M).group(1)
+    monkeypatch.delenv("G2ELIN_WARMUP", raising=False)
+    body = client.get("/api/version").json()
+    assert body == {"version": expected, "build": "development"}
+    monkeypatch.setenv("G2ELIN_WARMUP", "1")
+    assert client.get("/api/version").json()["build"] == "production"

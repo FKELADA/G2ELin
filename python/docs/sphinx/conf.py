@@ -14,7 +14,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 project = "G2ELin"
 copyright = "2026, Fadi Kelada"
 author = "Fadi Kelada"
-release = "0.1.0"
+from g2elin_core import __version__ as _version  # single source: pyproject.toml
+
+release = _version
 
 extensions = [
     "sphinx.ext.autodoc",

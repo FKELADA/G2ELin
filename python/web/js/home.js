@@ -68,7 +68,9 @@ const HomePage = {
       <div class="preset-grid" id="home-presets"><p class="empty">Loading…</p></div>
 
       <div class="home-foot"><span>G2ELin — developed by Fadi Kelada at G2ELab. Provided under the GNU GPL-3 licence, without warranty.</span>
-        <span>Cite: F. Kelada, “G2ELin: An Open-Access Power System Linearization and EMT Simulation Tool,” 2023.</span></div>`;
+        <span>Cite: F. Kelada, “G2ELin: An Open-Access Power System Linearization and EMT Simulation Tool,” 2023.</span></div>
+      <div class="app-version" id="app-version"></div>`;
+    api("/api/version").then(v => { $("#app-version").textContent = `v${v.version} · ${v.build}`; }).catch(() => {});
     on("presets:loaded", () => this.renderPresets());
     this.renderPresets();
   },

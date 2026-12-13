@@ -453,8 +453,8 @@ def test_version_endpoint(monkeypatch):
 
     toml = (Path(__file__).resolve().parents[1] / "pyproject.toml").read_text(encoding="utf-8")
     expected = re.search(r'^version\s*=\s*"([^"]+)"', toml, re.M).group(1)
-    monkeypatch.delenv("G2ELIN_WARMUP", raising=False)
+    monkeypatch.delenv("G2ELIN_BUILD", raising=False)
     body = client.get("/api/version").json()
     assert body == {"version": expected, "build": "development"}
-    monkeypatch.setenv("G2ELIN_WARMUP", "1")
+    monkeypatch.setenv("G2ELIN_BUILD", "production")
     assert client.get("/api/version").json()["build"] == "production"

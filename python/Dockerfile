@@ -30,6 +30,7 @@ ENV HOME=/home/app \
     NUMBA_CACHE_DIR=/tmp/numba_cache \
     MPLCONFIGDIR=/tmp/mpl \
     G2ELIN_WARMUP=1 \
+    G2ELIN_BUILD=production \
     PORT=10000
 WORKDIR /home/app/app
 

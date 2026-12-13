@@ -13,7 +13,8 @@ ENV HOME=/home/user \
     PYTHONUNBUFFERED=1 \
     NUMBA_CACHE_DIR=/tmp/numba_cache \
     MPLCONFIGDIR=/tmp/mpl \
-    G2ELIN_WARMUP=1
+    G2ELIN_WARMUP=1 \
+    G2ELIN_BUILD=production
 WORKDIR /home/user/app
 
 COPY --chown=user pyproject.toml README.md ./

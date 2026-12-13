@@ -102,10 +102,11 @@ _WARMUP_PRESETS = ("wscc9_3sm", "wscc9_1sm_1gfm_1gfl", "sm_smib")
 @app.get("/api/version")
 def get_version() -> dict:
     """Version (single source: python/pyproject.toml) and build type for the
-    web UI's footer. The Docker images (Render, Hugging Face Space) set
-    G2ELIN_WARMUP=1; a source run (``uvicorn --reload``, the local server)
-    does not, so that is the signal for ``production`` vs ``development``."""
-    production = os.environ.get("G2ELIN_WARMUP") == "1"
+    web UI's footer. The build type is set by the build: the deploy images
+    (Dockerfile for Render, deploy/hf_space/Dockerfile) declare
+    G2ELIN_BUILD=production; a source run (``uvicorn``, the local server) is
+    ``development``."""
+    production = os.environ.get("G2ELIN_BUILD") == "production"
     return {"version": __version__, "build": "production" if production else "development"}
 
 
